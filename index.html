@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPU Scheduling Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splashScreen" class="splash-screen">
+        <div class="splash-content">
+            <div class="splash-icon">
+                <i class="bi bi-cpu"></i>
+            </div>
+            <h1 class="splash-title">CPU Scheduling Algorithm Dashboard</h1>
+            <div class="splash-features">
+                <span class="feature-badge">7 Algorithms</span>
+                <span class="feature-badge">Real-time Analytics</span>
+                <span class="feature-badge">Gantt Chart</span>
+            </div>
+            <div class="splash-developer">
+                <p class="dev-text">Designed and Developed by</p>
+                <h3 class="dev-name">Niranjan G - 24ITR085</h3>
+            </div>
+            <div class="splash-loader">
+                <div class="loader-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-gradient">
+        <div class="container-fluid">
+            <button class="btn btn-link text-light me-3" id="homeBtn">
+                <i class="bi bi-house-fill fs-4"></i>
+            </button>
+            <h1 class="navbar-brand mb-0 fs-3 fw-bold" style="color: #000000 !important;">
+                <i class="bi bi-cpu me-2" style="color: #000000;"></i>CPU Scheduling Dashboard
+            </h1>
+            <div class="ms-auto d-flex align-items-center">
+                <button class="btn btn-link text-light me-3" id="darkModeToggle">
+                    <i class="bi bi-moon-fill fs-5"></i>
+                </button>
+                <button class="btn btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="collapse" id="sidebar">
+        <div class="sidebar-content p-3">
+            <h5 class="mb-3">Quick Links</h5>
+            <ul class="list-unstyled">
+                <li><a href="#processInput" class="text-decoration-none"><i class="bi bi-input-cursor me-2"></i>Process Input</a></li>
+                <li><a href="#algorithmConfig" class="text-decoration-none"><i class="bi bi-gear me-2"></i>Algorithm Config</a></li>
+                <li><a href="#simulationResults" class="text-decoration-none"><i class="bi bi-bar-chart me-2"></i>Results</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="container-fluid p-4">
+        <!-- Image Carousel -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div id="cpuCarousel" class="carousel slide dashboard-card" data-bs-ride="carousel">
+                    <div class="carousel-indicators">
+                        <button type="button" data-bs-target="#cpuCarousel" data-bs-slide-to="0" class="active"></button>
+                        <button type="button" data-bs-target="#cpuCarousel" data-bs-slide-to="1"></button>
+                    </div>
+                    <div class="carousel-inner rounded-3">
+                        <div class="carousel-item active">
+                            <img src="img1.jpg" class="d-block w-100" alt="Slide 1" style="height: 300px; object-fit: cover;">
+                        </div>
+                        <div class="carousel-item">
+                            <img src="img2.jpg" class="d-block w-100" alt="Slide 2" style="height: 300px; object-fit: cover;">
+                        </div>
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#cpuCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#cpuCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1: Process Input Panel -->
+        <div class="row mb-4" id="processInput">
+            <div class="col-12">
+                <div class="card dashboard-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-input-cursor me-2"></i>Process Input</h5>
+                        <div>
+                            <button class="btn btn-success btn-sm me-2" onclick="addProcess()">
+                                <i class="bi bi-plus-circle me-1"></i>Add Process
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="clearAll()">
+                                <i class="bi bi-trash me-1"></i>Clear All
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="processTable">
+                                <thead>
+                                    <tr>
+                                        <th>Process ID</th>
+                                        <th>Arrival Time</th>
+                                        <th>Burst Time</th>
+                                        <th>Priority</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="processTableBody">
+                                    <tr data-process="P1">
+                                        <td><input type="text" class="form-control form-control-sm process-id" value="P1" readonly></td>
+                                        <td><input type="number" class="form-control form-control-sm arrival-time" value="0" min="0"></td>
+                                        <td><input type="number" class="form-control form-control-sm burst-time" value="5" min="1"></td>
+                                        <td><input type="number" class="form-control form-control-sm priority" value="1" min="1"></td>
+                                        <td><button class="btn btn-danger btn-sm" onclick="deleteProcess(this)"><i class="bi bi-trash"></i></button></td>
+                                    </tr>
+                                    <tr data-process="P2">
+                                        <td><input type="text" class="form-control form-control-sm process-id" value="P2" readonly></td>
+                                        <td><input type="number" class="form-control form-control-sm arrival-time" value="1" min="0"></td>
+                                        <td><input type="number" class="form-control form-control-sm burst-time" value="3" min="1"></td>
+                                        <td><input type="number" class="form-control form-control-sm priority" value="2" min="1"></td>
+                                        <td><button class="btn btn-danger btn-sm" onclick="deleteProcess(this)"><i class="bi bi-trash"></i></button></td>
+                                    </tr>
+                                    <tr data-process="P3">
+                                        <td><input type="text" class="form-control form-control-sm process-id" value="P3" readonly></td>
+                                        <td><input type="number" class="form-control form-control-sm arrival-time" value="2" min="0"></td>
+                                        <td><input type="number" class="form-control form-control-sm burst-time" value="8" min="1"></td>
+                                        <td><input type="number" class="form-control form-control-sm priority" value="3" min="1"></td>
+                                        <td><button class="btn btn-danger btn-sm" onclick="deleteProcess(this)"><i class="bi bi-trash"></i></button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Algorithm Configuration -->
+        <div class="row mb-4" id="algorithmConfig">
+            <div class="col-12">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-gear me-2"></i>Algorithm Configuration</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row align-items-end">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Select Algorithm</label>
+                                <select class="form-select" id="algorithmSelect" onchange="onAlgorithmChange()">
+                                    <optgroup label="Non-Preemptive">
+                                        <option value="fcfs">First Come First Serve (FCFS)</option>
+                                        <option value="sjf">Shortest Job First (SJF)</option>
+                                        <option value="priority_np">Non-Preemptive Priority</option>
+                                    </optgroup>
+                                    <optgroup label="Preemptive">
+                                        <option value="rr">Round Robin (RR)</option>
+                                        <option value="srtf">Shortest Remaining Time First (SRTF)</option>
+                                        <option value="priority_p">Preemptive Priority</option>
+                                        <option value="priority_rr">Priority with Round Robin</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3" id="timeQuantumContainer" style="display: none;">
+                                <label class="form-label fw-bold">Time Quantum</label>
+                                <input type="number" class="form-control" id="timeQuantum" value="2" min="1">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <button class="btn btn-primary w-100" onclick="runSimulation()">
+                                    <i class="bi bi-play-circle me-2"></i>Run Simulation
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Simulation Results - Gantt Chart -->
+        <div class="row mb-4" id="simulationResults" style="display: none;">
+            <div class="col-12">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-bar-chart-steps me-2"></i>Gantt Chart</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="ganttChart" class="gantt-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4 & 5: Process Details and Analytics -->
+        <div class="row mb-4" id="resultsSection" style="display: none;">
+            <!-- Analytics Cards -->
+            <div class="col-12 mb-4">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <div class="analytics-card">
+                            <div class="analytics-icon bg-primary">
+                                <i class="bi bi-clock"></i>
+                            </div>
+                            <div class="analytics-content">
+                                <h3 id="avgWaitingTime">0</h3>
+                                <p>Avg Waiting Time</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="analytics-card">
+                            <div class="analytics-icon bg-success">
+                                <i class="bi bi-arrow-repeat"></i>
+                            </div>
+                            <div class="analytics-content">
+                                <h3 id="avgTurnaroundTime">0</h3>
+                                <p>Avg Turnaround Time</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="analytics-card">
+                            <div class="analytics-icon bg-warning">
+                                <i class="bi bi-cpu"></i>
+                            </div>
+                            <div class="analytics-content">
+                                <h3 id="cpuUtilization">0%</h3>
+                                <p>CPU Utilization</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="analytics-card">
+                            <div class="analytics-icon bg-info">
+                                <i class="bi bi-stopwatch"></i>
+                            </div>
+                            <div class="analytics-content">
+                                <h3 id="totalExecutionTime">0</h3>
+                                <p>Total Execution Time</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Process Details Table -->
+            <div class="col-md-6 mb-4">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-table me-2"></i>Process Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-sm" id="processDetailsTable">
+                                <thead>
+                                    <tr>
+                                        <th>PID</th>
+                                        <th>AT</th>
+                                        <th>BT</th>
+                                        <th>CT</th>
+                                        <th>TAT</th>
+                                        <th>WT</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="processDetailsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Process Performance Chart -->
+            <div class="col-md-6 mb-4">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-bar-chart-fill me-2"></i>Performance Metrics</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 6 & 7: Detailed Analytics and Time Distribution -->
+        <div class="row mb-4" id="detailedResults" style="display: none;">
+            <!-- Detailed Process Analytics - Full Width -->
+            <div class="col-12 mb-4">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Detailed Process Analytics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-sm" id="detailedAnalyticsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Process</th>
+                                        <th>AT</th>
+                                        <th>BT</th>
+                                        <th>CT</th>
+                                        <th>TAT</th>
+                                        <th>WT</th>
+                                        <th>TAT/BT</th>
+                                        <th>WT/TAT %</th>
+                                        <th>Efficiency</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detailedAnalyticsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistical Summary -->
+            <div class="col-12 mb-4">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Statistical Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="stat-section">
+                                    <h6 class="stat-title">Waiting Time Statistics</h6>
+                                    <div class="stat-row">
+                                        <span class="stat-label-sm">Min:</span>
+                                        <span id="wtMin" class="stat-value">0 ms</span>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span class="stat-label-sm">Max:</span>
+                                        <span id="wtMax" class="stat-value">0 ms</span>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span class="stat-label-sm">Median:</span>
+                                        <span id="wtMedian" class="stat-value">0 ms</span>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span class="stat-label-sm">Std Dev:</span>
+                                        <span id="wtStdDev" class="stat-value">0 ms</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-section">
+                                    <h6 class="stat-title">Turnaround Time Statistics</h6>
+                                    <div class="stat-row">
+                                        <span class="stat-label-sm">Min:</span>
+                                        <span id="tatMin" class="stat-value">0 ms</span>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span class="stat-label-sm">Max:</span>
+                                        <span id="tatMax" class="stat-value">0 ms</span>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span class="stat-label-sm">Median:</span>
+                                        <span id="tatMedian" class="stat-value">0 ms</span>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span class="stat-label-sm">Std Dev:</span>
+                                        <span id="tatStdDev" class="stat-value">0 ms</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-section">
+                                    <h6 class="stat-title">Process Burst Time Stats</h6>
+                                    <div class="stat-row">
+                                        <span class="stat-label-sm">Min:</span>
+                                        <span id="btMin" class="stat-value">0 ms</span>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span class="stat-label-sm">Max:</span>
+                                        <span id="btMax" class="stat-value">0 ms</span>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span class="stat-label-sm">Total:</span>
+                                        <span id="btTotal" class="stat-value">0 ms</span>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span class="stat-label-sm">Average:</span>
+                                        <span id="btAvg" class="stat-value">0 ms</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 8: Algorithm Insights Panel -->
+        <div class="row mb-4" id="insightsSection" style="display: none;">
+            <div class="col-12">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Algorithm Insights</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-2 col-6 mb-3">
+                                <div class="insight-item">
+                                    <i class="bi bi-gear-fill text-primary fs-4"></i>
+                                    <p class="mb-1 text-muted">Algorithm</p>
+                                    <h6 id="insightAlgorithm" class="fw-bold">FCFS</h6>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-6 mb-3">
+                                <div class="insight-item">
+                                    <i class="bi bi-list-ol text-success fs-4"></i>
+                                    <p class="mb-1 text-muted">Total Processes</p>
+                                    <h6 id="insightTotalProcesses" class="fw-bold">0</h6>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-6 mb-3">
+                                <div class="insight-item">
+                                    <i class="bi bi-arrow-left-right text-warning fs-4"></i>
+                                    <p class="mb-1 text-muted">Context Switches</p>
+                                    <h6 id="insightContextSwitches" class="fw-bold">0</h6>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-6 mb-3">
+                                <div class="insight-item">
+                                    <i class="bi bi-speedometer text-info fs-4"></i>
+                                    <p class="mb-1 text-muted">Throughput</p>
+                                    <h6 id="insightThroughput" class="fw-bold">0</h6>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-6 mb-3">
+                                <div class="insight-item">
+                                    <i class="bi bi-reply-fill text-danger fs-4"></i>
+                                    <p class="mb-1 text-muted">Avg Response Ratio</p>
+                                    <h6 id="insightResponseRatio" class="fw-bold">0</h6>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-6 mb-3">
+                                <div class="insight-item">
+                                    <i class="bi bi-lightning-fill text-secondary fs-4"></i>
+                                    <p class="mb-1 text-muted">Avg Response Time</p>
+                                    <h6 id="insightResponseTime" class="fw-bold">0</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Marquee Footer -->
+        <footer class="marquee-footer">
+            <marquee behavior="scroll" direction="left" scrollamount="5">
+                <span class="marquee-text">
+                    <i class="bi bi-code-square me-2"></i>Designed and Developed by <strong>Niranjan G - 24ITR085</strong>
+                    <span class="mx-4">|</span>
+                    <i class="bi bi-cpu me-2"></i>CPU Scheduling Algorithm Dashboard
+                    <span class="mx-4">|</span>
+                    <i class="bi bi-graph-up me-2"></i>Real-time Analytics
+                    <span class="mx-4">|</span>
+                    <i class="bi bi-calendar-check me-2"></i>7 Scheduling Algorithms
+                </span>
+            </marquee>
+        </footer>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="script.js"></script>
+    </body>
+</html>
